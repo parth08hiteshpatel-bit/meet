@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Just one question</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, #fff2cc, #ffd6e7);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+    }
+
+    .card {
+      width: min(720px, 92vw);
+      padding: 30px 24px;
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(10px);
+      border-radius: 22px;
+      text-align: center;
+      box-shadow: 0 18px 60px rgba(0,0,0,.15);
+      position: relative;
+      z-index: 2;
+    }
+
+    h1 {
+      font-size: clamp(26px, 4vw, 42px);
+      margin-bottom: 26px;
+      animation: gentleFloat 4s ease-in-out infinite;
+    }
+
+    .button-zone {
+      position: relative;
+      width: min(520px, 92%);
+      height: 160px;
+      margin: 0 auto;
+      touch-action: none;
+    }
+
+    button {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 16px 26px;
+      font-size: 18px;
+      font-weight: 800;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0,0,0,.14);
+      transition: transform .2s ease, background .2s ease;
+    }
+
+    #yesBtn {
+      left: 18%;
+      background: #ff3b7a;
+      color: #fff;
+    }
+
+    #noBtn {
+      left: 62%;
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .result {
+      display: none;
+      margin-top: 26px;
+      animation: pop .35s ease;
+    }
+
+    /* Floating hearts */
+    .heart {
+      position: absolute;
+      font-size: 24px;
+      animation: floatUpDown 5s ease-in-out infinite;
+      opacity: 0.7;
+      z-index: 1;
+    }
+
+    /* Sunflowers */
+    .sunflower {
+      position: absolute;
+      font-size: 34px;
+      animation: sunflowerBob 6s ease-in-out infinite;
+      z-index: 1;
+    }
+
+    /* Animations */
+    @keyframes floatUpDown {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+    }
+
+    @keyframes sunflowerBob {
+      0%,100% { transform: rotate(0deg) translateY(0); }
+      50% { transform: rotate(4deg) translateY(-10px); }
+    }
+
+    @keyframes gentleFloat {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes pop {
+      from { transform: scale(.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .cuteShake {
+      animation: shake .4s ease;
+    }
+
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+      100% { transform: translateX(0); }
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Floating hearts -->
+  <div class="heart" style="top:10%; left:8%">❤️</div>
+  <div class="heart" style="top:25%; left:85%">❤️</div>
+  <div class="heart" style="top:70%; left:12%">❤️</div>
+  <div class="heart" style="top:80%; left:78%">❤️</div>
+
+  <!-- Sunflowers -->
+  <div class="sunflower" style="top:15%; left:45%">🌻</div>
+  <div class="sunflower" style="top:75%; left:50%">🌻</div>
+
+  <canvas id="confetti"></canvas>
+
+  <main class="card" id="card">
+    <h1 id="question">Deshna, will you please give me one chance?</h1>
+
+    <div class="button-zone" id="zone">
+      <button id="yesBtn">Yes</button>
+      <button id="noBtn">No</button>
+    </div>
+
+    <div class="result" id="result">
+      <h1>YAY 🎉</h1>
+      <p>You just made my day 🌻❤️</p>
+    </div>
+  </main>
+
+  <script>
+    const questions = [
+      "Are you sure? Think about it once more 😌",
+      "Still no? Sunflowers don’t lie 🌻",
+      "Okay but… this feels kinda cute 👀",
+      "Last chance. This is your rom-com moment 😏"
+    ];
+
+    let noCount = 0;
+    let yesScale = 1;
+
+    const questionEl = document.getElementById("question");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const zone = document.getElementById("zone");
+    const result = document.getElementById("result");
+    const card = document.getElementById("card");
+    const canvas = document.getElementById("confetti");
+
+    const confetti = window.confetti.create(canvas, { resize: true });
+
+    function growYes() {
+      yesScale = Math.min(2.4, yesScale + 0.12);
+      yesBtn.style.transform = `translateY(-50%) scale(${yesScale})`;
+    }
+
+    function cuteEffect() {
+      card.classList.remove("cuteShake");
+      void card.offsetWidth;
+      card.classList.add("cuteShake");
+
+      confetti({
+        particleCount: 40,
+        spread: 80,
+        startVelocity: 30,
+        origin: { x: Math.random(), y: 0.5 }
+      });
+    }
+
+    noBtn.addEventListener("click", e => {
+      e.preventDefault();
+
+      if (noCount < questions.length) {
+        questionEl.innerText = questions[noCount];
+      }
+
+      growYes();
+      cuteEffect();
+
+      const z = zone.getBoundingClientRect();
+      const b = noBtn.getBoundingClientRect();
+
+      noBtn.style.left = Math.random() * (z.width - b.width) + "px";
+      noBtn.style.top = Math.random() * (z.height - b.height) + "px";
+      noBtn.style.transform = "none";
+
+      noCount++;
+    });
+
+    yesBtn.addEventListener("click", () => {
+      zone.style.display = "none";
+      questionEl.style.display = "none";
+      result.style.display = "block";
+
+      const end = Date.now() + 1600;
+      (function frame() {
+        confetti({
+          particleCount: 18,
+          spread: 100,
+          startVelocity: 45,
+          origin: { x: Math.random(), y: Math.random() * 0.4 }
+        });
+        if (Date.now() < end) requestAnimationFrame(frame);
+      })();
+    });
+  </script>
+</body>
+</html>
